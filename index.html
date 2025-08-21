@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Civics & NSTP Mega Quiz</title>
+  <style>
+    :root{
+      --bg:#0b1020; --card:#0f172a; --ink:#e5e7eb; --muted:#94a3b8; --brand:#22d3ee; --accent:#a78bfa;
+      --correct:#16a34a; --wrong:#ef4444; --warn:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial; background:radial-gradient(1000px 600px at 10% -10%, #1f2937 0%, transparent 70%), radial-gradient(1000px 600px at 110% 10%, #1e293b 0%, transparent 70%), var(--bg); color:var(--ink)}
+    .container{max-width:980px; margin:40px auto; padding:24px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.08); border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,0.25); overflow:hidden}
+    header{padding:22px 24px; display:flex; gap:16px; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08)}
+    .logo{width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,var(--brand),var(--accent)); display:grid; place-items:center; font-weight:800; color:#0a0a0a}
+    h1{font-size:22px; margin:0}
+    .muted{color:var(--muted)}
+    .badges{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap}
+    .badge{font-size:12px; padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,0.12); color:var(--muted)}
+
+    .content{padding:24px}
+    .controls{display:flex; gap:12px; flex-wrap:wrap; margin:0 0 16px 0}
+    .controls > *{flex:1 1 240px}
+    select, button, input[type="checkbox"]{appearance:none; background:#0b132a; border:1px solid rgba(255,255,255,0.12); color:var(--ink); padding:12px 14px; border-radius:12px; width:100%}
+    button{cursor:pointer; background:linear-gradient(135deg,var(--brand),var(--accent)); border:none; color:#0a0a0a; font-weight:700}
+    button.ghost{background:transparent; color:var(--ink); border:1px solid rgba(255,255,255,0.18)}
+    button.secondary{background:#0b132a; color:var(--ink); border:1px solid rgba(255,255,255,0.18)}
+    .row{display:flex; gap:12px; flex-wrap:wrap}
+
+    .progress{height:10px; background:#0b132a; border-radius:999px; overflow:hidden; border:1px solid rgba(255,255,255,0.1); margin:8px 0 18px}
+    .progress > span{display:block; height:100%; background:linear-gradient(90deg,var(--brand),var(--accent)); width:0}
+
+    .qcard{padding:20px; border:1px solid rgba(255,255,255,0.08); border-radius:16px; background:#0c142b}
+    .qmeta{display:flex; gap:10px; align-items:center; font-size:13px; color:var(--muted); margin-bottom:8px}
+    .qtext{font-size:18px; line-height:1.45; margin:6px 0 14px}
+    .choices{display:grid; gap:10px}
+    .choice{padding:12px 14px; border-radius:12px; background:#0b132a; border:1px solid rgba(255,255,255,0.12); cursor:pointer}
+    .choice input{display:none}
+    .choice:hover{border-color:rgba(255,255,255,0.28)}
+    .choice.selected{outline:2px solid var(--brand); border-color:transparent}
+    .choice.correct{background:rgba(22,163,74,0.15); border-color:var(--correct)}
+    .choice.wrong{background:rgba(239,68,68,0.15); border-color:var(--wrong)}
+
+    .feedback{margin-top:10px; font-weight:600}
+    .feedback.correct{color:var(--correct)}
+    .feedback.wrong{color:var(--wrong)}
+
+    .footer{display:flex; gap:12px; margin-top:16px; align-items:center; justify-content:space-between}
+    .left, .right{display:flex; gap:12px; align-items:center}
+
+    .pill{font-size:12px; padding:6px 10px; border-radius:999px; background:#0b132a; color:var(--muted); border:1px solid rgba(255,255,255,0.12)}
+
+    .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+    @media (max-width:800px){.grid-2{grid-template-columns:1fr}}
+
+    .review{display:grid; gap:10px}
+    .review .item{padding:12px; border-radius:12px; background:#0b132a; border:1px solid rgba(255,255,255,0.12)}
+    .small{font-size:12px; color:var(--muted)}
+    .hl{color:var(--brand)}
+    .danger{color:var(--wrong)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <header>
+        <div class="logo">Q</div>
+        <div>
+          <h1>Civics & NSTP Mega Quiz</h1>
+          <div class="muted">Multiple-choice • Instant feedback • Score & review</div>
+        </div>
+        <div class="badges">
+          <span class="badge">HTML • CSS • JS</span>
+          <span class="badge">80+ items</span>
+          <span class="badge">Offline</span>
+        </div>
+      </header>
+      <div class="content">
+        <!-- Controls -->
+        <div class="grid-2">
+          <div class="qcard">
+            <div class="row controls">
+              <label class="pill"><input id="shuffle" type="checkbox" checked> Shuffle questions</label>
+              <label class="pill"><input id="instant" type="checkbox" checked> Instant feedback</label>
+            </div>
+            <div class="row">
+              <button id="startBtn">Start Quiz</button>
+              <button id="restartBtn" class="secondary" style="display:none">Restart</button>
+              <button id="reviewBtn" class="ghost" style="display:none">Review</button>
+            </div>
+          </div>
+          <div class="qcard">
+            <div class="row" style="align-items:center; justify-content:space-between">
+              <div>
+                <div class="muted">Progress</div>
+                <div class="progress"><span id="bar"></span></div>
+                <div class="muted"><span id="pos">0</span>/<span id="total">0</span> • <span id="part"></span></div>
+              </div>
+              <div>
+                <div class="pill">Score: <span id="score">0</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="qa" class="qcard" style="margin-top:14px; display:none"></div>
+
+        <!-- Review Area -->
+        <div id="review" class="qcard" style="margin-top:14px; display:none">
+          <h2 style="margin:0 0 8px">Review Answers</h2>
+          <div class="muted" style="margin-bottom:10px">Green = correct, Red = your wrong answer</div>
+          <div id="reviewList" class="review"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Original quiz text to be parsed -->
+  <script type="text/plain" id="quizText">
+Part 1: Good Citizenship and Filipino Identity
+
+Which principle of acquiring citizenship is primarily followed by the Philippines, meaning citizenship is based on blood relations?
+a) Jus Soli
+b) Jus Sanguinis
+c) Naturalization
+d) Jus Civitas
+
+According to the 1987 Philippine Constitution, who are considered natural-born citizens?
+a) Those who are citizens from birth without having to perform any act to acquire citizenship.
+b) Those who marry a Filipino citizen and reside in the Philippines for 10 years.
+c) Those born in the Philippines regardless of their parents' citizenship.
+d) Those who have served in the Philippine military for at least five years.
+
+What is the legal status of a person recognized under law as a member of a sovereign state?
+a) Nationality
+b) Ethnicity
+c) Citizenship
+d) Residency
+
+A person's place of birth or ancestry determines their:
+a) Citizenship
+b) Nationality
+c) Allegiance
+d) Legal Status
+
+What negative Filipino trait is characterized by starting a task with great enthusiasm but failing to sustain interest and finish it?
+a) Mañana Habit
+b) Crab Mentality
+c) Ningas Kugon
+d) Bahala Na Attitude
+
+The spirit of communal unity and cooperation, such as helping a neighbor move their house, is known as:
+a) Pakikisama
+b) Bayanihan
+c) Utang na Loob
+d) Hiya
+
+Which of the following is NOT listed as a way to be a good Filipino citizen?
+a) Supporting local products
+b) Spreading unverified news for awareness
+c) Studying Philippine history
+d) Being an active and participative citizen
+
+The tendency to pull down others who are achieving success is an example of what negative trait?
+a) Filipino Time
+b) Crab Mentality
+c) Ningas Kugon
+d) Social Climbing
+
+Under Article IV, Section 4 of the Constitution, what happens to a Filipino citizen who marries a foreigner?
+a) They automatically lose their Filipino citizenship.
+b) They must choose between their citizenship and their spouse's.
+c) They shall retain their citizenship, unless they renounce it.
+d) They are granted dual citizenship by default.
+
+Phrases like "fall in line" and "comfort room" are examples of:
+a) Filipino Markers
+b) Salawikain
+c) Filipinoisms
+d) Superstitions
+
+What is the effect of "dual allegiance" according to the 1987 Constitution?
+a) It is encouraged for global competitiveness.
+b) It is considered beneficial for diplomatic ties.
+c) It is inimical to the national interest and shall be dealt with by law.
+d) It is a requirement for holding high public office.
+
+The cultural practice of showing respect to elders by taking their hand and placing it on one's forehead is called:
+a) Pagmamano or Mano
+b) Po and Opo
+c) Harana
+d) Pamamanhikan
+
+The "Bahala Na" attitude is often described as a form of:
+a) Extreme optimism
+b) Strategic planning
+c) Fatalism or leaving things to chance
+d) Diligence and hard work
+
+This refers to the Filipino habit of procrastination or delaying work.
+a) Filipino Time
+b) Mañana Habit
+c) Ningas Kugon
+d) Bahala Na
+
+What historical event in 1946 marked the Philippines' liberation from its last colonizer?
+a) The end of Spanish rule
+b) The end of American rule
+c) The end of Japanese occupation
+d) The establishment of the First Philippine Republic
+
+Cultural identifiers such as proverbs, superstitions, myths, and heroes are collectively known as:
+a) Filipinoisms
+b) Filipino Traits
+c) Filipino Values
+d) Filipino Markers
+
+The belief that one's country is superior to all others, often connoting disapproval of other nations, is known as:
+a) Patriotism
+b) Nationalism
+c) Jingoism
+d) Regionalism
+
+What is the feeling of pride, devotion, and attachment to one's homeland, acknowledging its flaws but still loving it?
+a) Patriotism
+b) Nationalism
+c) Colonialism
+d) Federalism
+
+Which section of the 1987 Constitution defines who are citizens of the Philippines?
+a) Article III, Section 1
+b) Article IV, Section 1
+c) Article V, Section 2
+d) Article VI, Section 3
+
+Which of these is a positive Filipino value characterized by a cheerful and optimistic disposition even in the face of adversity?
+a) Self-Sacrifice
+b) Cheerful Personality
+c) Hospitality
+d) Close Family Ties
+
+What is the primary cause attributed to the "decline of national identity" in the Philippines?
+a) Rapid economic growth
+b) A long history of colonization
+c) Geographic isolation
+d) A lack of national language
+
+Only natural-born Filipinos are eligible to hold high elective offices, including all of the following EXCEPT:
+a) President
+b) Vice-President
+c) Senator
+d) Barangay Captain
+
+Which term refers to the legally acquired status of being a member of a country?
+a) Nationality
+b) Citizenship
+c) Heritage
+d) Ancestry
+
+The Filipino value of "Hiya" is best translated as:
+a) Joy
+b) Pride
+c) Modesty or shame
+d) Gratitude
+
+All of the following are listed as ways to express patriotism and nationalism EXCEPT:
+a) Singing the National Anthem
+b) Patronizing only foreign products for quality
+c) Respecting the Philippine Flag
+d) Participating in national elections
+
+Part 2: The National Service Training Program (NSTP)
+
+What is the primary goal of the National Service Training Program (NSTP)?
+a) To prepare students for military careers.
+b) To enhance civic consciousness and defense preparedness in the youth.
+c) To provide students with vocational skills for immediate employment.
+d) To require all college students to join the military.
+
+Which of the following is NOT one of the three components of the NSTP?
+a) Civic Welfare Training Service (CWTS)
+b) Literacy Training Service (LTS)
+c) Advanced Military Science (AMS)
+d) Reserve Officers' Training Corps (ROTC)
+
+Which NSTP component is designed to provide military training to motivate, train, and mobilize students for national defense preparedness?
+a) CWTS
+b) LTS
+c) ROTC
+d) NSRC
+
+The death of which student became the catalyst for the passage of the NSTP Act of 2001?
+a) Jose Rizal
+b) Benigno Aquino Jr.
+c) Mark Welson Chua
+d) Andres Bonifacio
+
+Who was the president of the Philippines when the NSTP Act (RA 9163) was signed into law?
+a) Corazon Aquino
+b) Ferdinand Marcos
+c) Gloria Macapagal-Arroyo
+d) Manuel Quezon
+
+Which NSTP component focuses on training students to become teachers of literacy and numeracy skills?
+a) CWTS
+b) LTS
+c) ROTC
+d) NSRC
+
+The NSTP Act of 2001 made ROTC:
+a) Mandatory for all male students
+b) Mandatory for all students
+c) Optional for all students
+d) Mandatory only for female students
+
+Which law, signed by President Ferdinand Marcos in 1980, made national service obligatory for all Filipino citizens?
+a) The National Defense Act of 1935
+b) The National Service Law of 1980 (PD 1706)
+c) The Reservist Act of 1991 (RA 7077)
+d) The NSTP Act of 2001 (RA 9163)
+
+Under President Corazon Aquino, which act made national service a part of higher education for all Filipino college students?
+a) The National Defense Act
+b) The National Service Law
+c) The Citizen Armed Forces of the Philippines Reservist Act (RA 7077)
+d) The NSTP Act
+
+"Ethics of service," as defined in the context of NSTP, means:
+a) Working only for a high salary.
+b) Doing a job efficiently and honestly.
+c) Having complete dedication to the people and the nation.
+d) Serving the government without question.
+
+Which concept involves the awareness of a citizen's qualifications, rights, and obligations?
+a) Defense Preparedness
+b) Civic Consciousness
+c) Patriotism
+d) Ethics of Service
+
+The readiness against varied events like invasion, disaster, crime, and injustice is known as:
+a) Defense Preparedness
+b) Civic Consciousness
+c) National Pride
+d) Military Action
+
+Graduates of the CWTS and LTS components of the NSTP become part of the:
+a) Citizen Armed Force (CAF)
+b) National Service Reserved Corps (NSRC)
+c) Armed Forces of the Philippines (AFP)
+d) Philippine National Police (PNP)
+
+Graduates of the ROTC component become part of the:
+a) Citizen Armed Force (CAF)
+b) National Service Reserved Corps (NSRC)
+c) Bureau of Fire Protection (BFP)
+d) National Bureau of Investigation (NBI)
+
+How many semesters are required for a student to complete the NSTP?
+a) One semester
+b) Two semesters
+c) Three semesters
+d) Four semesters
+
+Mark Welson Chua was a student at which university when he exposed the corruption in their ROTC program?
+a) University of the Philippines
+b) De La Salle University
+c) Ateneo de Manila University
+d) University of Santo Tomas
+
+The National Defense Act of 1935, which mandated obligatory military service, was signed by which president?
+a) Ferdinand Marcos
+b) Manuel Quezon
+c) Corazon Aquino
+d) Gloria Macapagal-Arroyo
+
+Which of the following activities would fall under the Civic Welfare Training Service (CWTS)?
+a) Teaching military drills and tactics.
+b) Conducting a community-wide environmental cleanup drive.
+c) Tutoring out-of-school youth in reading and writing.
+d) Participating in a disaster rescue simulation.
+
+Love, devotion, and alliance with fellow citizens who share the same sentiments for the country is known as:
+a) Ethics of Service
+b) Civic Consciousness
+c) Patriotism
+d) Defense Preparedness
+
+The Implementing Rules and Regulations (IRR) of the NSTP Act are jointly issued by DND, CHED, and which other agency?
+a) Department of Education (DepEd)
+b) Department of Social Welfare and Development (DSWD)
+c) Technical Education and Skills Development Authority (TESDA)
+d) Department of the Interior and Local Government (DILG)
+
+According to the NSTP law, who is required to undergo the program?
+a) All high school students
+b) All Filipino citizens aged 18-25
+c) All incoming college students in baccalaureate and technical-vocational courses
+d) All male college students only
+
+The NSTP aims to develop the youth's ____ by fostering a sense of service and patriotism.
+a) Physical strength
+b) Academic performance
+c) Civic consciousness
+d) Financial literacy
+
+The National Service Reserved Corps (NSRC) is managed by DND, CHED, and ____.
+a) AFP
+b) TESDA
+c) PNP
+d) DepEd
+
+Which event prompted the relief of the commandant and staff of the UST ROTC unit in 2001?
+a) A massive student protest
+b) A change in university administration
+c) The exposé of corruption by Mark Welson Chua
+d) The implementation of a new military curriculum
+
+The Citizen Armed Force (CAF) is managed by the AFP, CHED, and ____.
+a) DILG
+b) DSWD
+c) TESDA
+d) DND
+
+Part 3: Human Rights
+
+What international document, adopted in 1948, outlines the fundamental human rights to be universally protected?
+a) The Geneva Convention
+b) The Universal Declaration of Human Rights (UDHR)
+c) The Kyoto Protocol
+d) The Treaty of Versailles
+
+The characteristic of human rights that states they are our birthright and do not need any law to be possessed is called:
+a) Universal
+b) Inalienable
+c) Inherent
+d) Indivisible
+
+When we say human rights are "universal," it means they apply to:
+a) Only citizens of wealthy nations
+b) Only people who follow a specific religion
+c) All human beings, regardless of race, sex, nationality, or status
+d) Only those who have not committed any crime
+
+The principle that human rights cannot be taken away except through due process of law is known as:
+a) Inherent
+b) Indivisible
+c) Inalienable
+d) Universal
+
+Which body in the Philippines is an independent institution created under the 1987 Constitution to protect and promote human rights?
+a) The Department of Justice (DOJ)
+b) The National Bureau of Investigation (NBI)
+c) The Commission on Human Rights (CHR)
+d) The Philippine National Police (PNP)
+
+The right to life, liberty, and security of person falls under which category of human rights?
+a) Economic, Social, and Cultural Rights
+b) Collective Rights
+c) Civil and Political Rights
+d) Environmental Rights
+
+The right to education, the right to work, and the right to an adequate standard of living are examples of:
+a) Civil and Political Rights
+b) Collective Rights
+c) Economic, Social, and Cultural Rights
+d) Personal Freedoms
+
+What does it mean for human rights to be "indivisible and interdependent"?
+a) Some rights are more important than others.
+b) All rights have equal status and are intrinsically linked.
+c) Rights can be divided and applied separately.
+d) Only political rights are truly important.
+
+The UDHR was established in response to the atrocities committed during which global conflict?
+a) World War I
+b) The Cold War
+c) The Vietnam War
+d) World War II
+
+Who is the current Chairman of the Commission on Human Rights (CHR) for the term 2022-2029?
+a) Leila de Lima
+b) Chito Gascon
+c) Richard Paat Palpal-latoc
+d) Loretta Ann Rosales
+
+Which of the following is considered a human rights violation?
+a) Arresting a suspect with a valid warrant.
+b) Imposing a fine for a traffic violation.
+c) The use of torture to extract a confession.
+d) Sentencing a convicted criminal to prison.
+
+The rights of indigenous peoples and the right to a healthy environment are classified as:
+a) Collective Rights
+b) Civil Rights
+c) Political Rights
+d) Economic Rights
+
+Which article in the 1987 Philippine Constitution contains the Bill of Rights?
+a) Article I
+b) Article II
+c) Article III
+d) Article IV
+
+An action or inaction that deprives a person of their legal rights is called a:
+a) Legal proceeding
+b) Due process
+c) Human rights violation
+d) Social injustice
+
+The right to form trade unions and the right to social security are part of which category of rights?
+a) Civil and Political
+b) Economic, Social, and Cultural
+c) Collective
+d) Natural Rights
+
+The CHR was established by virtue of which legal issuance?
+a) Republic Act 9163
+b) Executive Order No. 163
+c) The 1987 Constitution
+d) Presidential Decree No. 1706
+
+Which of these is an example of a political right?
+a) Right to own property
+b) Right to education
+c) Right to run for public office
+d) Right to health
+
+The freedom from slavery and forced labor is a fundamental:
+a) Civil Right
+b) Economic Right
+c) Cultural Right
+d) Social Right
+
+According to the UN, human rights are inherent to all human beings, regardless of all the following EXCEPT:
+a) Nationality
+b) Religion
+c) Place of residence
+d) Economic capability
+
+Arbitrary arrest or detention is a violation of which human right?
+a) Right to education
+b) Right to health
+c) Right to liberty and security
+d) Right to culture
+
+The main mandate of the CHR is to conduct investigations on human rights violations against:
+a) Government officials only
+b) Private corporations
+c) Marginalized and vulnerable sectors of society
+d) Foreign nationals
+
+The right to be presumed innocent until proven guilty is a cornerstone of which right?
+a) Right to privacy
+b) Right to a fair trial
+c) Right to expression
+d) Right to travel
+
+The right against ex post facto law means a person cannot be punished for an act that:
+a) Was committed in another country.
+b) Was not considered a crime when the act was committed.
+c) Was committed against a government official.
+d) Was committed accidentally.
+
+Freedom of thought, conscience, and religion is an example of a:
+a) Social Right
+b) Economic Right
+c) Civil Right
+d) Collective Right
+
+Which event is mentioned as a major atrocity that led to the creation of the UDHR?
+a) The Bataan Death March
+b) The Holocaust
+c) The Armenian Genocide
+d) The Rwandan Genocide
+
+Human rights are protected in the Philippines by the ____ to ensure people can live peacefully and with dignity.
+a) National Police Commission
+b) Armed Forces of the Philippines
+c) Constitution of the Philippines
+d) National Security Council
+
+The CHR is mandated to investigate violations involving which types of rights?
+a) Economic and Social Rights
+b) Civil and Political Rights
+c) Cultural and Collective Rights
+d) All types of human rights
+
+Which of these is NOT a characteristic of human rights?
+a) Universal
+b) Inherent
+c) Revocable
+d) Inalienable
+
+The right to equal protection of the law ensures that:
+a) All people receive the same income.
+b) All laws apply to everyone equally without discrimination.
+c) Only the wealthy are protected by the law.
+d) Foreigners are exempt from local laws.
+
+What is the fundamental principle behind human rights?
+a) That they are granted by the government and can be taken away.
+b) That they are earned through good behavior and service.
+c) That every person is entitled to them simply by virtue of being human.
+d) That they only apply within one's own country of citizenship.
+  </script>
+
+  <!-- Answer key letters (one per line) -->
+  <script type="text/plain" id="answerKey">
+B
+A
+C
+B
+C
+B
+B
+B
+C
+C
+C
+A
+C
+B
+C
+D
+B
+A
+B
+B
+B
+D
+B
+C
+B
+B
+C
+C
+C
+C
+B
+C
+B
+C
+C
+B
+A
+B
+A
+B
+D
+B
+B
+C
+C
+C
+C
+B
+C
+C
+B
+C
+C
+C
+C
+C
+C
+B
+D
+C
+C
+A
+C
+C
+B
+B
+C
+A
+D
+C
+C
+B
+B
+C
+B
+C
+B
+C
+B
+C
+  </script>
+
+  <script>
+    // Utility: parse quiz text and build questions
+    function parseQuiz(raw){
+      const lines = raw.split(/\r?\n/).map(s=>s.trim());
+      const questions = [];
+      let part = '';
+      for(let i=0;i<lines.length;i++){
+        const line = lines[i];
+        if(!line) continue;
+        if(/^Part\s+\d+/i.test(line)) { part = line; continue; }
+        // question stem: line that does not start with option label and is not Part
+        if(!/^[abcd]\)/i.test(line)){
+          const stem = line;
+          // read next four option lines
+          const opts = [];
+          for(let j=0;j<4;j++){
+            const optLine = (lines[++i]||'').trim();
+            const m = optLine.match(/^[abcd]\)\s*(.*)$/i);
+            if(!m){
+              throw new Error('Parsing error. Expected option at line: ' + optLine);
+            }
+            opts.push(m[1]);
+          }
+          questions.push({part, stem, choices: opts});
+        }
+      }
+      return questions;
+    }
+
+    function parseKey(raw){
+      return raw.split(/\r?\n/).map(s=>s.trim().toUpperCase()).filter(Boolean);
+    }
+
+    const quizText = document.getElementById('quizText').textContent.trim();
+    const keyText = document.getElementById('answerKey').textContent.trim();
+    let items = parseQuiz(quizText);
+    const letters = parseKey(keyText);
+
+    if(items.length !== letters.length){
+      console.warn(`Question count (${items.length}) and answer key length (${letters.length}) differ.`);
+    }
+
+    const letterToIndex = {A:0,B:1,C:2,D:3};
+    items = items.map((q, idx)=>({
+      ...q,
+      answer: letterToIndex[letters[idx]] ?? null
+    }));
+
+    // DOM refs
+    const qa = document.getElementById('qa');
+    const review = document.getElementById('review');
+    const reviewList = document.getElementById('reviewList');
+    const startBtn = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const reviewBtn = document.getElementById('reviewBtn');
+    const shuffleToggle = document.getElementById('shuffle');
+    const instantToggle = document.getElementById('instant');
+    const posEl = document.getElementById('pos');
+    const totalEl = document.getElementById('total');
+    const partEl = document.getElementById('part');
+    const bar = document.getElementById('bar');
+    const scoreEl = document.getElementById('score');
+
+    let order = [];
+    let cursor = 0;
+    let score = 0;
+    let answers = []; // user answers (index or null)
+
+    function shuffle(arr){
+      for(let i=arr.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [arr[i],arr[j]]=[arr[j],arr[i]];
+      }
+      return arr;
+    }
+
+    function start(){
+      review.style.display='none';
+      qa.style.display='block';
+      restartBtn.style.display='inline-block';
+      reviewBtn.style.display='none';
+      score=0; scoreEl.textContent=0;
+      totalEl.textContent = items.length;
+      answers = new Array(items.length).fill(null);
+      order = Array.from(items.keys());
+      if(shuffleToggle.checked) shuffle(order);
+      cursor = 0;
+      render();
+    }
+
+    function render(){
+      const idx = order[cursor];
+      const q = items[idx];
+      posEl.textContent = cursor+1;
+      partEl.textContent = q.part || '';
+      bar.style.width = ((cursor)/items.length*100).toFixed(1)+'%';
+
+      qa.innerHTML = `
+        <div class="qmeta"><span class="pill">${q.part || 'Question'}</span><span class="pill">Item ${cursor+1} of ${items.length}</span></div>
+        <div class="qtext">${q.stem}</div>
+        <div class="choices">
+          ${q.choices.map((c,i)=>`<label class="choice" data-i="${i}"><input type="radio" name="opt">${['A','B','C','D'][i]}. ${c}</label>`).join('')}
+        </div>
+        <div class="footer">
+          <div class="left">
+            <button id="submit">Submit</button>
+            <div id="fb" class="feedback" style="display:none"></div>
+          </div>
+          <div class="right">
+            <button id="prev" class="secondary">Prev</button>
+            <button id="next" class="secondary">Next</button>
+            <button id="finish" class="ghost">Finish</button>
+          </div>
+        </div>
+      `;
+
+      // restore selection if any
+      const saved = answers[idx];
+      const choiceEls = [...qa.querySelectorAll('.choice')];
+      choiceEls.forEach(el=>{
+        el.addEventListener('click',()=>{
+          choiceEls.forEach(e=>e.classList.remove('selected'));
+          el.classList.add('selected');
+        });
+      });
+      if(saved != null){
+        choiceEls[saved]?.classList.add('selected');
+      }
+
+      qa.querySelector('#submit').onclick = ()=>submit();
+      qa.querySelector('#prev').onclick = ()=>{ if(cursor>0){ cursor--; render(); }};
+      qa.querySelector('#next').onclick = ()=>{ if(cursor<items.length-1){ cursor++; render(); }};
+      qa.querySelector('#finish').onclick = finish;
+    }
+
+    function submit(){
+      const idx = order[cursor];
+      const q = items[idx];
+      const sel = qa.querySelector('.choice.selected');
+      const fb = qa.querySelector('#fb');
+      if(!sel){
+        fb.textContent = 'Please select an answer first.';
+        fb.className = 'feedback';
+        fb.style.display='block';
+        return;
+      }
+      const chosen = Number(sel.dataset.i);
+      const prev = answers[idx];
+      answers[idx] = chosen;
+      // Update score only if first time answering this item
+      if(prev == null){
+        if(chosen === q.answer){ score++; scoreEl.textContent = score; }
+      } else {
+        // if previously correct and now changed to wrong, adjust
+        if(prev === q.answer && chosen !== q.answer){ score--; scoreEl.textContent = score; }
+        if(prev !== q.answer && chosen === q.answer){ score++; scoreEl.textContent = score; }
+      }
+
+      // feedback + colorize
+      const choiceEls = [...qa.querySelectorAll('.choice')];
+      choiceEls.forEach((el,i)=>{
+        el.classList.remove('wrong','correct');
+        if(i === q.answer) el.classList.add('correct');
+        if(i === chosen && i !== q.answer) el.classList.add('wrong');
+      });
+
+      fb.textContent = chosen === q.answer ? 'Correct!' : `Wrong. Correct answer: ${['A','B','C','D'][q.answer]}`;
+      fb.className = 'feedback ' + (chosen === q.answer ? 'correct' : 'wrong');
+      fb.style.display = 'block';
+
+      if(instantToggle.checked && cursor < items.length-1){
+        setTimeout(()=>{ cursor++; render(); }, 550);
+      }
+      // update progress bar to include this question in completion
+      bar.style.width = ((cursor+1)/items.length*100).toFixed(1)+'%';
+    }
+
+    function finish(){
+      qa.style.display='none';
+      review.style.display='block';
+      reviewBtn.style.display='inline-block';
+      renderReview();
+    }
+
+    function renderReview(){
+      reviewList.innerHTML = '';
+      let correct = 0;
+      order.forEach((qIdx, i)=>{
+        const q = items[qIdx];
+        const chosen = answers[qIdx];
+        const wasRight = chosen === q.answer;
+        if(wasRight) correct++;
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = `
+          <div class="small">${q.part || '—'} • Item ${i+1}</div>
+          <div style="margin:6px 0 8px">${q.stem}</div>
+          <div class="small">Answer: <span class="hl">${['A','B','C','D'][q.answer]}</span> — ${q.choices[q.answer]}</div>
+          <div class="small">Your pick: ${chosen==null?'<span class="danger">(no answer)</span>':(chosen===q.answer?'<span class="hl">Correct</span>':`<span class="danger">${['A','B','C','D'][chosen]}</span> — ${q.choices[chosen]}`)}</div>
+        `;
+        reviewList.appendChild(div);
+      });
+      scoreEl.textContent = correct;
+    }
+
+    startBtn.onclick = start;
+    restartBtn.onclick = start;
+    reviewBtn.onclick = ()=>{ qa.style.display='none'; review.style.display='block'; renderReview(); };
+
+    // Initialize totals
+    totalEl.textContent = items.length;
+  </script>
+</body>
+</html>
